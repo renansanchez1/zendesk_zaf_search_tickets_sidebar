@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Zendesk App - Buscar Tickets</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    #ticket-list {
+      margin-top: 20px;
+    }
+    .ticket-item {
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background-color: #f9f9f9;
+    }
+    #search-container {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2 class="u-semibold u-fs-xl">Buscar Tickets pelo E-mail</h2>
+  <div id="search-container">
+    <input type="email" id="email-input" placeholder="Digite o e-mail" />
+    <button id="search-btn">Buscar Tickets</button>
+  </div>
+  
+  <div id="ticket-list"></div>
+
+  <script src="https://static.zdassets.com/zendesk_app_framework_sdk/2.0/zaf_sdk.min.js"></script>
+  <script>
+    var client = ZAFClient.init();
+
+    // Função para buscar tickets usando o e-mail
+    function fetchTicketsByEmail(email) {
+      // Utilizando a API do Zendesk para buscar os tickets
+      client.request({
+        url: `/api/v2/search.json?query=type:ticket requester:${email}`,
+        type: 'GET'
+      }).then(function(response) {
+        var tickets = response.results;
+        var ticketListDiv = document.getElementById('ticket-list');
+        ticketListDiv.innerHTML = ''; // Limpa a lista anterior
+
+        // Exibe os tickets encontrados
+        if (tickets && tickets.length > 0) {
+          tickets.forEach(function(ticket) {
+            var ticketDiv = document.createElement('div');
+            ticketDiv.classList.add('ticket-item');
+            ticketDiv.innerHTML = `<strong>#${ticket.id}</strong> - ${ticket.subject}`;
+            ticketListDiv.appendChild(ticketDiv);
+          });
+        } else {
+          ticketListDiv.innerHTML = 'Nenhum ticket encontrado para esse e-mail.';
+        }
+      }).catch(function(error) {
+        console.error('Erro ao buscar tickets:', error);
+      });
+    }
+
+    // Evento de clique no botão de busca
+    document.getElementById('search-btn').addEventListener('click', function() {
+      var email = document.getElementById('email-input').value;
+      if (email) {
+        fetchTicketsByEmail(email); // Busca os tickets pelo e-mail informado
+      } else {
+        alert("Por favor, insira um e-mail.");
+      }
+    });
+
+    // Ajustar o tamanho da sidebar
+    client.invoke('resize', { width: '100%', height: '400px' });
+
+    //https://con-renansanchez.zendesk.com/agent/tickets/151?zcli_apps=true
+    //npx @zendesk/zcli apps:server - rodar servidor
+  </script>
+</body>
+</html>
+
